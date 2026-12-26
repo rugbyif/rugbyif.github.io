@@ -194,7 +194,7 @@
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to bottom, #000 88%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
     mask-composite: intersect; } }
-  .join .wrap { max-width: 1600px; padding-top: clamp(8px, 1vw, 16px); display: grid; grid-template-columns: auto 1fr; grid-template-areas: "claims lede" "claims call"; column-gap: clamp(32px, 5vw, 88px); align-items: start; }
+  .join .wrap { max-width: 1600px; padding-top: clamp(8px, 1vw, 16px); display: grid; grid-template-columns: auto 1fr; grid-template-areas: "claims lede" "claims call" ". more"; column-gap: clamp(32px, 5vw, 88px); align-items: start; }
   .band-black .lede { color: var(--mist); }
   .join .lede { grid-area: lede; margin-top: 10px; }
   .claims { grid-area: claims; font-size: clamp(40px, 4.6vw, 70px); }
@@ -217,6 +217,7 @@
     .claims span { white-space: nowrap; }
     html[lang="en"] .claims { font-size: 7.4vw; }
     .call { margin-top: 18px; }
+    .to-form { margin-top: 8px; }
   }
   .tel { font-family: "Fira Sans Extra Condensed", sans-serif; font-weight: 900; font-size: clamp(44px, 4.8vw, 68px); line-height: 1; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 14px; width: fit-content; transition: color .2s ease, transform .16s var(--ease-out); }
 
@@ -252,23 +253,85 @@
   .pcard .go svg { width: 1em; height: 1em; flex: none; transition: transform .25s var(--ease-out); }
   a.pcard:active { transform: scale(.985); }
 
-  /* ── контакти ───────────────────────────────── */
-  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 80px); align-items: stretch; }
-  .contact .h2 { font-size: clamp(40px, 5.8vw, 92px); text-wrap: balance; }
-  .contact .tel { margin-top: 36px; color: var(--red); font-size: clamp(52px, 5.6vw, 84px); }
-  .rows { margin-top: 36px; display: grid; gap: 14px; }
-  .rows div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; border-top: 1px solid var(--black-line); padding-top: 14px; }
+  /* ── контакти: заголовок на всю ширину, під ним бланк заявки (головне) і поруч телефон, адреса, мапа ── */
+  .contact { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 4.4vw, 72px); row-gap: clamp(28px, 3.4vw, 48px); align-items: stretch; }
+  .contact .h2 { grid-column: 1 / -1; font-size: clamp(44px, 8.1vw, 108px); text-wrap: balance; }
+  .reach { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
+  .contact .tel { color: var(--red); font-size: min(17cqw, 92px); white-space: nowrap; flex: none; margin-top: -.13em; }   /* верх цифр врівень із верхом бланка */
+  .rows { margin-top: 24px; display: grid; gap: 12px; }
+  .rows div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; border-top: 1px solid var(--black-line); padding-top: 12px; }
   .rows dt { color: var(--mist); font-weight: 600; }
-  .rows dd { font-weight: 600; }
-  .map { min-height: 420px; background: #1E1E1E; position: relative; }
+  .rows dd { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .map { flex: 1 0 auto; margin-top: 28px; min-height: 300px; background: #1E1E1E; position: relative; }
   .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(1) contrast(1.05); transition: filter .5s ease; }
+
+  /* ── заявка: крейдяний бланк на чорній смузі. Заголовок над лінійкою 5px, як табло досягнень; червона кнопка закриває бланк знизу ── */
+  .sheet { position: relative; min-width: 0; display: flex; flex-direction: column; background: var(--chalk); color: var(--ink); --in: clamp(20px, 3.2vw, 44px); container-type: inline-size; scroll-margin-top: 16px; }
+  .sheet:focus { outline: none; }
+  .sheet ::selection { background: var(--red); color: #fff; }
+  .sheet-body { flex: 1; display: flex; flex-direction: column; }
+  .sheet-head { margin: 0 var(--in); padding: var(--in) 0 clamp(16px, 2vw, 24px); border-bottom: 5px solid var(--ink); }
+  .sheet h3 { font-size: clamp(44px, 5vw, 76px); line-height: .95; }
+  .sheet-lead { margin-top: 12px; max-width: 46ch; color: var(--ink-2); font-weight: 500; }
+  #zform { flex: 1; display: flex; flex-direction: column; }
+  .fields { padding: 20px var(--in) 0; display: grid; gap: 18px 16px; }
+  @container (min-width: 580px) { .fields { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .f-wide { grid-column: 1 / -1; } }
+  .field { min-width: 0; display: flex; flex-direction: column; }
+  .field label { font-family: "Fira Sans Extra Condensed", "Fira Sans", sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(22px, 1.9vw, 27px); line-height: 1.1; cursor: text; }
+  .hint { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+  .field input, .field textarea { display: block; width: 100%; margin-top: 8px; color: var(--ink); background: #fff; border: 1px solid #74776F; border-bottom: 4px solid var(--ink-2); border-radius: 0; caret-color: var(--red); -webkit-appearance: none; appearance: none; }
+  /* імʼя й телефон набираються тим самим шрифтом, що прізвища в складі; довге імʼя зменшує кегль (fit у скрипті) */
+  .field input { height: 68px; padding: 0 14px; font-family: "Fira Sans Extra Condensed", "Fira Sans", sans-serif; font-weight: 900; font-size: 34px; line-height: 1; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .field textarea { min-height: 112px; padding: 12px 14px; font: 500 18px/1.45 "Fira Sans", system-ui, sans-serif; resize: vertical; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .field input:autofill { box-shadow: inset 0 0 0 100px #fff; }
+  .field [aria-invalid="true"] { border-color: var(--red-press); box-shadow: 0 0 0 1px var(--red-press); }
+  .err { margin-top: 6px; color: var(--red-press); font-weight: 800; font-size: 15px; line-height: 1.4; }
+  .err:empty { display: none; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .status { padding: 16px var(--in) 0; color: var(--red-press); font-weight: 800; }
+  .status:empty { display: none; }
+  .status a, .noscript a { white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; color: var(--ink); }
+  .privacy { margin-top: auto; padding: 18px var(--in) 16px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  .send { display: block; flex: none; width: 100%; height: 92px; border: 0; border-radius: 0; background: var(--red); color: #fff; font: 900 clamp(36px, 3.4vw, 50px)/1 "Fira Sans Extra Condensed", "Fira Sans", sans-serif; text-transform: uppercase; letter-spacing: .01em; cursor: pointer; transition: background-color .2s ease; }
+  .send > span { display: block; transition: transform .16s var(--ease-out); }
+  .send:active > span { transform: scale(.97); }
+  .send:active { background: var(--red-press); }
+  .send:focus-visible { outline: 3px solid #fff; outline-offset: -9px; }
+  .send[aria-disabled="true"] { background: var(--red-press); cursor: progress; }
+  .send[aria-disabled="true"] > span { transform: none; }
+  .noscript { padding: 20px var(--in) var(--in); font-weight: 800; }
+  .noscript span { display: block; margin-bottom: 8px; }
+  /* після успіху бланк стає червоним блоком тієї самої площі (він стоїть поруч із мапою), відповідь унизу зліва */
+  .sheet.sent { background: var(--red); }
+  .sheet.sent .sheet-body { visibility: hidden; }
+  .done { display: none; position: absolute; inset: 0; flex-direction: column; justify-content: flex-end; padding: var(--in); background: var(--red); color: #fff; }
+  .sheet.sent .done { display: flex; }
+  .done p { font-family: "Fira Sans Extra Condensed", "Fira Sans", sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(30px, 8.6cqw, 72px); line-height: 1.06; outline: none; }
+  .done span { display: block; text-wrap: balance; }
+  .done span + span { margin-top: .25em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet.sent .done p { animation: lift .24s var(--ease-out) both; }
+  }
+  @media (prefers-reduced-motion: reduce) { .send, .send > span { transition: none; } .send:active > span { transform: none; } }
+  /* в одну колонку бланк стискається до компактного блока; прокрутку поправляє скрипт */
+  @media (max-width: 960px) {
+    .send { height: 80px; }
+    .sheet.sent .sheet-body { display: none; }
+    .sheet.sent .done { position: static; min-height: 240px; }
+  }
+
+  /* тихе посилання на бланк під великим номером у наборі */
+  .to-form { grid-area: more; justify-self: start; display: inline-flex; align-items: center; min-height: 56px; margin-top: 14px; color: #fff; font: 900 clamp(28px, 2.5vw, 36px)/1.1 "Fira Sans Extra Condensed", "Fira Sans", sans-serif; text-transform: uppercase; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 5px; text-underline-offset: .28em; transition: transform .16s var(--ease-out); }
+  .to-form:active { transform: scale(.98); }
+
   .foot { margin-top: clamp(72px, 9vw, 120px); padding-top: 26px; position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--mist); font-size: 15px; font-weight: 500; }
   .foot-txt { display: grid; gap: 6px; }
   .foot .credit { font-size: .86em; opacity: .75; }
   .foot .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .foot .credit a:hover { opacity: 1; color: #fff; }
   .foot::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); border-top: 1px solid var(--black-line); }
-  #contact { padding-bottom: clamp(40px, 4vw, 48px); }
+  #contact { padding-bottom: clamp(40px, 4vw, 48px); overflow-anchor: none; }
   .lang { display: inline-flex; border: 1px solid #3A3A3A; }
   .lang button { font: 800 14px/1 "Fira Sans", sans-serif; letter-spacing: .04em; color: var(--mist); background: transparent; border: 0; padding: 0 14px; min-height: 44px; cursor: pointer; transition: color .2s ease, background-color .2s ease, transform .16s var(--ease-out); }
   .lang button[aria-pressed="true"] { background: #fff; color: var(--black); }
@@ -287,6 +350,9 @@
     .hero-sponsor:hover img { transform: scale(1.03); }
     .map:hover iframe { filter: none; }
     .lang button[aria-pressed="false"]:hover { color: #fff; }
+    .send:hover { background: var(--red-press); }
+    .field input:hover, .field textarea:hover { border-color: var(--ink); }
+    .to-form:hover { text-decoration-color: #fff; }
     .rows dd a:hover { text-decoration: underline; text-underline-offset: .2em; }
   }
 
@@ -315,7 +381,14 @@
     .person, .person-rev { grid-template-columns: 1fr; }
     .person-rev .person-photo { order: -1; }
     .person-photo { max-width: 520px; }
-    .pgrid, .contact { grid-template-columns: 1fr; }
+    .pgrid, .contact { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 641px) and (max-width: 960px) {
+    .reach { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 28px; }
+    .contact .tel { grid-column: 1; font-size: min(8cqw, 68px); }
+    .rows { grid-column: 1; align-content: start; }
+    .rows div { grid-template-columns: 1fr; gap: 2px; }
+    .map { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
   }
   @media (max-width: 560px) {
     .band { padding: 44px 0; }
@@ -343,8 +416,14 @@
     .pf-links { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
     .pf-links a { padding: 0 12px; }
     .other-h { margin-top: 28px; }
-    .contact { gap: 28px; }
-    .contact .tel { margin-top: 18px; }
+    .contact { row-gap: 22px; }
+    .sheet { margin-inline: calc(var(--pad) * -1); --in: var(--pad); scroll-margin-top: 0; }
+    .contact .tel { margin-top: 0; }
+    .sheet-head { padding: 22px 0 14px; }
+    .sheet-lead { margin-top: 8px; }
+    .fields { padding-top: 16px; gap: 14px; }
+    .field input { height: 62px; font-size: 30px; }
+    .send { height: 76px; }
     .rows { margin-top: 20px; gap: 10px; }
     .rows div { padding-top: 10px; }
     .foot { margin-top: 40px; padding-top: 18px; }
@@ -355,7 +434,7 @@
     .brand img { width: 38px; height: 38px; flex: none; }
     .top .lang { flex: none; }
     .top .lang button { padding: 0 11px; }
-    .map { min-height: 320px; }
+    .map { min-height: 300px; margin-top: 20px; }
     .rows div { grid-template-columns: 1fr; gap: 2px; }
   }
 </style>
@@ -444,6 +523,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <small data-i18n="join.call">Записатися на тренування</small>
       <a class="tel" href="tel:+380978377746">097 837 77 46</a>
     </div>
+    <a class="to-form" href="#zayavka" data-i18n="join.form">Залиште заявку</a>
   </div>
 </section>
 
@@ -501,18 +581,52 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 <section class="band band-black" id="contact" aria-labelledby="contact-h">
   <div class="wrap contact">
-    <div>
-      <h2 class="display h2" id="contact-h" data-i18n="contact.h2">Приходьте на&nbsp;тренування</h2>
+    <h2 class="display h2" id="contact-h" data-i18n="contact.h2">Приходьте на&nbsp;тренування</h2>
+    <div class="sheet" id="zayavka" tabindex="-1">
+      <div class="sheet-body">
+        <div class="sheet-head">
+          <h3 class="display" id="form-h" data-i18n="form.h">Залиште заявку</h3>
+          <p class="sheet-lead" data-i18n="form.lead">Заявку отримає тренер Богдан Степанович і зателефонує вам.</p>
+        </div>
+        <noscript><style>#zform { display: none; }</style><p class="noscript"><span>Щоб записатися, зателефонуйте: <a href="tel:+380978377746">097 837 77 46</a></span><span lang="en">To sign up, please call: <a href="tel:+380978377746">+380 97 837 77 46</a></span></p></noscript>
+        <form id="zform" method="post" novalidate aria-labelledby="form-h">
+          <div class="fields">
+            <div class="field">
+              <label for="f-name" data-i18n="form.name">Імʼя</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" maxlength="60" required aria-describedby="e-name">
+              <p class="err" id="e-name"></p>
+            </div>
+            <div class="field">
+              <label for="f-phone" data-i18n="form.phone">Телефон</label>
+              <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required aria-describedby="e-phone">
+              <p class="err" id="e-phone"></p>
+            </div>
+            <div class="field f-wide">
+              <label for="f-text" data-i18n="form.text">Повідомлення (необовʼязково)</label>
+              <span class="hint" id="h-text" data-i18n="form.hint">Наприклад, вік або запитання</span>
+              <textarea id="f-text" name="text" rows="3" maxlength="1200" aria-describedby="h-text e-text"></textarea>
+              <p class="err" id="e-text"></p>
+            </div>
+          </div>
+          <div class="trap" aria-hidden="true"><input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+          <p class="status" id="f-status" role="status"></p>
+          <p class="privacy" data-i18n="form.privacy">Імʼя і номер отримає лише тренер. На сайті вони не зберігаються.</p>
+          <button class="send" type="submit"><span>Надіслати</span></button>
+        </form>
+      </div>
+      <div class="done" role="status"><p id="f-done" tabindex="-1"></p></div>
+    </div>
+    <div class="reach">
       <a class="tel" href="tel:+380978377746">097 837 77 46</a>
       <dl class="rows">
-        <div><dt data-i18n="contact.addr.t">Адреса</dt><dd data-i18n="contact.addr">м. Івано-Франківськ, вул. Довга, 60, 2 поверх</dd></div>
+        <div><dt data-i18n="contact.addr.t">Адреса</dt><dd data-i18n="contact.addr">м. Івано-Франківськ, вул. Довга, 60, 2&nbsp;поверх</dd></div>
         <div><dt data-i18n="contact.mail.t">Пошта</dt><dd><a href="mailto:rugbyif@ukr.net">rugbyif@ukr.net</a></dd></div>
         <div><dt>Facebook</dt><dd><a href="https://www.facebook.com/share/1HHXKWQBV8/" target="_blank" rel="noopener" data-i18n="contact.fb">ДЮСШ №2 Івано-Франківська</a></dd></div>
       </dl>
-    </div>
-    <div class="map">
-      <iframe title="Мапа: вул. Довга, 60, Івано-Франківськ" data-i18n-title="contact.map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://maps.google.com/maps?q=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F%20%D0%94%D0%BE%D0%B2%D0%B3%D0%B0%2C%2060%2C%20%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA&z=16&hl=uk&output=embed"></iframe>
+      <div class="map">
+        <iframe title="Мапа: вул. Довга, 60, Івано-Франківськ" data-i18n-title="contact.map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F%20%D0%94%D0%BE%D0%B2%D0%B3%D0%B0%2C%2060%2C%20%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA&z=16&hl=uk&output=embed"></iframe>
+      </div>
     </div>
   </div>
   <footer class="wrap foot">
@@ -581,11 +695,19 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     "partners.ts": "Track and field shoes and spikes",
     "contact.h2": "Come and train with\u00A0us",
     "contact.addr.t": "Address",
-    "contact.addr": "60 Dovha St., 2nd floor, Ivano-Frankivsk",
+    "contact.addr": "60 Dovha St., 2nd\u00A0floor, Ivano-Frankivsk",
     "contact.mail.t": "Email",
     "contact.map": "Map: 60 Dovha St., Ivano-Frankivsk",
     "foot": "Prykarpatski Vovchytsi, Youth Sports School No.&nbsp;2, Ivano-Frankivsk",
-    "credit": "Website by"
+    "credit": "Website by",
+    "join.form": "Leave a request",
+    "form.h": "Leave a request",
+    "form.lead": "Coach Bohdan Mykytiuk will get your request and call you.",
+    "form.name": "Name",
+    "form.phone": "Phone",
+    "form.text": "Message (optional)",
+    "form.hint": "For example, age or a question",
+    "form.privacy": "Only the coach gets your name and number. They are not stored on the site."
   };
 
   const textNodes = [...document.querySelectorAll('[data-i18n]')];
@@ -636,6 +758,143 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   let lastW = 0;
   new ResizeObserver(([e]) => { if (e.contentRect.width !== lastW) { lastW = e.contentRect.width; fitHero(); } }).observe(heroBody);
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', fitHero));
+
+  // Заявка. Тексти, які ставить скрипт, зберігаються ключем, тому мова перемикається разом із ними.
+  const FORM_URL = 'https://zayavka.rugbyif.workers.dev/zayavka';
+  const telUk = '<a href="tel:+380978377746">097 837 77 46</a>', telEn = '<a href="tel:+380978377746">+380 97 837 77 46</a>';
+  const MSG = {
+    uk: { send: 'Надіслати', busy: 'Надсилаємо', done: '<span>Заявку надіслано.</span> <span>Тренер зателефонує вам.</span>',
+      fail: 'Не вдалося надіслати. Зателефонуйте, будь ласка: ' + telUk,
+      limit: 'Забагато заявок поспіль. Спробуйте пізніше або зателефонуйте: ' + telUk,
+      name: 'Напишіть імʼя', phone: 'Перевірте номер телефону', long: 'Повідомлення задовге, до 600 символів', link: 'Приберіть посилання з повідомлення' },
+    en: { send: 'Send', busy: 'Sending', done: '<span>Request sent.</span> <span>The coach will call you.</span>',
+      fail: 'Could not send. Please call: ' + telEn,
+      limit: 'Too many requests in a row. Try later or call: ' + telEn,
+      name: 'Enter a name', phone: 'Check the phone number', long: 'The message is too long, up to 600 characters', link: 'Remove links from the message' }
+  };
+  const sheet = document.getElementById('zayavka'), form = document.getElementById('zform');
+  const fields = { name: form.elements.name, phone: form.elements.phone, text: form.elements.text };
+  const btn = form.querySelector('.send'), btnText = btn.firstElementChild, statusEl = document.getElementById('f-status'), doneEl = document.getElementById('f-done');
+  const state = { btn: 'send', status: '', done: '', name: '', phone: '', text: '' };
+  let busy = false, firstFocus = 0;
+
+  function paint() {
+    const t = MSG[document.documentElement.lang === 'en' ? 'en' : 'uk'];
+    const put = (el, key) => { const v = key ? t[key] : ''; if (el.innerHTML !== v) el.innerHTML = v; };
+    put(btnText, state.btn); put(statusEl, state.status); put(doneEl, state.done);
+    for (const k in fields) {
+      put(document.getElementById('e-' + k), state[k]);
+      if (state[k]) fields[k].setAttribute('aria-invalid', 'true'); else fields[k].removeAttribute('aria-invalid');
+    }
+  }
+
+  // Правила ті самі, що в боті (bot/check.mjs: cleanName, normalisePhone, hasLink): сторінка не відмовляє в тому, що бот приймає.
+  const strip = s => s.replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, '\n').replace(/(?![\n\t])[\p{Cc}\p{Cf}\p{Cs}\u034F\u115F\u1160\u17B4\u17B5\u3164\uFFA0]/gu, '').normalize('NFC');
+  const TLD = 'com|net|org|info|biz|ua|ru|su|io|co|me|xyz|top|site|online|shop|store|club|app|dev|link|live|pro|uk|pl|de|eu|tv|cc|ly|gg|ws|tk|ml|ga|cf|gq|fun|icu|vip|space|website|tech|укр|xn--[a-z0-9-]+';
+  // без lookbehind: Safari до 16.4 через нього не виконав би весь скрипт
+  const LINKS = [
+    /https?:|:\/\/|(?:^|[^\p{L}\p{N}])www\./iu,
+    /(?:^|[^\p{L}\p{N}])(?:t|telegram)\.me(?![\p{L}\p{N}])/iu,
+    new RegExp('[\\p{L}\\p{N}-]\\.(?:' + TLD + ')(?![\\p{L}\\p{N}-])', 'iu'),
+    /[a-z0-9-]\.[a-z]{2,}\//i
+  ];
+  const hasLink = s => { const plain = s.normalize('NFKC').replace(/。/g, '.'); return LINKS.some(re => re.test(plain)); };
+  const check = {
+    name: v => { const n = strip(v).replace(/\s+/g, ' ').trim(), len = [...n].length; return len < 2 || len > 60 || !/\p{L}/u.test(n) || hasLink(n) ? 'name' : ''; },
+    phone: v => {
+      const n = strip(v).replace(/[\s\p{Pd}\u2212()[\]]/gu, '');
+      return /^(?:\+?380|0)[1-9]\d{8}$/.test(n) || /^\+(?!380|0)\d{8,15}$/.test(n) ? '' : 'phone';
+    },
+    text: v => {
+      const t = strip(v).split('\n').map(l => l.replace(/[^\S\n]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      return [...t].length > 600 ? 'long' : hasLink(t) ? 'link' : '';
+    }
+  };
+
+  // довге імʼя чи номер: кегль меншає, доки все не видно (далі поле просто прокручується)
+  function fit(input) {
+    input.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(input).fontSize);
+    while (size > 22 && input.scrollWidth > input.clientWidth) input.style.fontSize = (size -= 2) + 'px';
+  }
+  const fitAll = () => { fit(fields.name); fit(fields.phone); };
+  [fields.name, fields.phone].forEach(f => ['input', 'change'].forEach(type => f.addEventListener(type, () => fit(f))));
+  addEventListener('resize', fitAll);
+
+  // Відповідь на місці бланка. В одну колонку бланк стискається, тому прокрутку ставимо так,
+  // щоб повідомлення опинилося там, куди людина дивилась (біля кнопки), і лишилось у видимій частині.
+  function showDone() {
+    const vv = window.visualViewport, top = vv ? vv.offsetTop : 0, height = vv ? vv.height : innerHeight;
+    const before = sheet.getBoundingClientRect(), eye = btn.getBoundingClientRect();
+    const active = document.activeElement, ours = active === document.body || sheet.contains(active);
+    sheet.classList.add('sent'); state.done = 'done'; paint();
+    if (matchMedia('(max-width: 960px)').matches) {
+      const after = sheet.getBoundingClientRect();
+      let shift = 0;
+      if (before.bottom > top && before.top < top + height) {
+        const wish = eye.top + eye.height / 2 - after.height / 2;
+        shift = after.top - Math.max(top + 8, Math.min(wish, top + height - after.height - 8));
+      } else if (before.bottom <= top) shift = after.height - before.height;  // людина вже нижче: не зрушуємо те, що вона бачить
+      scrollBy({ top: shift, behavior: 'instant' });
+    }
+    if (ours) doneEl.focus({ preventScroll: true });
+  }
+
+  // перша перевірка на надсиланні, далі поле, що мало помилку, перевіряється під час набору
+  const watched = new Set();
+  for (const k in fields) fields[k].addEventListener('input', () => {
+    if (!watched.has(k)) return;
+    state[k] = check[k](fields[k].value); paint();
+  });
+  form.addEventListener('focusin', () => { if (!firstFocus) firstFocus = Date.now(); });
+
+  function showErrors() {
+    paint();
+    const bad = Object.keys(fields).find(k => state[k]);
+    if (bad) fields[bad].focus();
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    state.status = '';
+    for (const k in fields) { state[k] = check[k](fields[k].value); if (state[k]) watched.add(k); }
+    if (state.name || state.phone || state.text) { showErrors(); return; }
+    busy = true; state.btn = 'busy'; btn.setAttribute('aria-disabled', 'true'); paint();
+    // бот мовчки відкидає заявки, заповнені швидше ніж за 1,5 с (автозаповнення й одразу «Надіслати»), тому чекаємо
+    if (!firstFocus) firstFocus = Date.now();
+    await new Promise(done => setTimeout(done, Math.max(0, 1600 - (Date.now() - firstFocus))));
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+    let result = 'fail';
+    try {
+      const res = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: stop.signal,
+        body: JSON.stringify({ name: fields.name.value.trim(), phone: fields.phone.value.trim(), text: fields.text.value.trim(),
+          site: form.elements.site.value, ms: Date.now() - firstFocus }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) result = 'ok';
+      else if (res.status === 429) result = 'limit';
+      else if (res.status === 400 && fields[data.field]) {
+        const key = data.field !== 'text' ? data.field : data.error === 'long' || data.error === 'link' ? data.error : '';
+        if (key) { state[data.field] = key; watched.add(data.field); result = 'field'; }
+      }
+    } catch (err) {}
+    clearTimeout(timer);
+    busy = false; state.btn = 'send'; btn.removeAttribute('aria-disabled');
+    if (result === 'field') { showErrors(); return; }
+    if (result === 'ok') { showDone(); return; }
+    state.status = result; paint();
+  });
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', paint));
+  paint();
+
+  // посилання з набору: плавно лише без reduced motion; на сенсорному екрані клавіатуру не викликаємо
+  document.querySelector('.to-form').addEventListener('click', e => {
+    e.preventDefault();
+    sheet.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const sent = sheet.classList.contains('sent');
+    const target = sent ? doneEl : matchMedia('(hover: hover) and (pointer: fine)').matches ? fields.name : sheet;
+    target.focus({ preventScroll: true });
+  });
 </script>
 </body>
 </html>
